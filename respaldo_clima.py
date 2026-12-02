@@ -12,6 +12,7 @@ import streamlit as st
 # Titulo de la aplicacion
 st.title("Analisis de datos climaticos de Chile")
 
+
 st.write("Consulta y compara el clima de cuatro ciudades de Chile.")
 
 # Clave de OpenWeather
