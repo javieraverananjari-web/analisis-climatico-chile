@@ -8,10 +8,10 @@ Created on Tue Dec  1 21:13:10 2026
 import requests
 import pandas as pd
 import streamlit as st
+import matplotlib.pyplot as plt
 
 # Titulo de la aplicacion
 st.title("Analisis de datos climaticos de Chile")
-
 
 st.write("Consulta y compara el clima de cuatro ciudades de Chile.")
 
@@ -64,7 +64,70 @@ if st.button("Consultar clima"):
     # Crear tabla con Pandas
     df = pd.DataFrame(lista_datos)
 
-    # Mostrar resultados
+          # Mostrar resultados
     if not df.empty:
-        st.subheader("Resultados del clima")
-        st.dataframe(df)
+
+            st.subheader("Resultados del clima")
+            st.dataframe(df)
+
+            # Filtro 1: seleccionar ciudades
+            st.subheader("Filtros")
+
+            ciudades_seleccionadas = st.multiselect(
+                "Selecciona las ciudades:",
+                options=df["Ciudad"].tolist(),
+                default=df["Ciudad"].tolist()
+            )
+
+            # Filtro 2: rango de temperaturas
+            temperatura_min = float(df["Temperatura"].min())
+            temperatura_max = float(df["Temperatura"].max())
+
+            rango_temperatura = st.slider(
+                "Selecciona el rango de temperatura:",
+                min_value=temperatura_min,
+                max_value=temperatura_max,
+                value=(temperatura_min, temperatura_max)
+            )
+
+            # Aplicar filtros
+            df_filtrado = df[
+                (df["Ciudad"].isin(ciudades_seleccionadas)) &
+                (df["Temperatura"] >= rango_temperatura[0]) &
+                (df["Temperatura"] <= rango_temperatura[1])
+            ]
+
+            st.subheader("Comparación de temperaturas")
+
+            if not df_filtrado.empty:
+
+                fig, ax = plt.subplots()
+
+                ax.bar(
+                    df_filtrado["Ciudad"],
+                    df_filtrado["Temperatura"]
+                )
+
+                ax.set_ylabel("Temperatura (°C)")
+                ax.set_xlabel("Ciudad")
+                ax.set_title("Temperatura por ciudad")
+
+                st.pyplot(fig)
+
+                st.subheader("Comparación de humedad")
+
+                fig2, ax2 = plt.subplots()
+
+                ax2.bar(
+                    df_filtrado["Ciudad"],
+                    df_filtrado["Humedad"]
+                )
+
+                ax2.set_ylabel("Humedad (%)")
+                ax2.set_xlabel("Ciudad")
+                ax2.set_title("Humedad por ciudad")
+
+                st.pyplot(fig2)
+
+            else:
+                st.warning("No hay ciudades que coincidan con los filtros.")
